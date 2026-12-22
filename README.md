@@ -1,0 +1,32 @@
+# 海边小游戏 / Beach Games
+
+两个可以在浏览器里直接玩的 3D 小游戏。纯 JavaScript 加自写的 WebGL2 着色器，没有游戏引擎、3D 库或外部模型。
+
+Two 3D browser games in plain JavaScript with custom WebGL2 shaders. No engine, 3D library or external models.
+
+## 潮汐沙堡 / Sandcastle (`sandcastle/`)
+
+挖沙、堆沙、放塔、砌城墙。沙子会塌，海水会流进护城河，海浪会冲垮城墙。
+
+- 左键：使用工具 / Left drag: use the tool
+- 右键拖动、滚轮：转视角、缩放 / Right drag, wheel: turn, zoom
+- WASD：移动 / Move
+- 1–9、0：切换工具 / Switch tools
+- Ctrl+Z：撤销 / Undo
+
+## 追浪 / Surf (`surf/`)
+
+沿着浪壁前进，别让身后的浪花追上你。
+
+- ← 或 ↑：上浪 / Climb the wave
+- → 或 ↓：下浪，加速 / Drop and speed up
+- 空格：下蹲减速，钻浪管 / Space: crouch and slow down for the tube
+- 冲出浪顶可以腾空，空中按左右转体 / Launch off the lip, then spin with left and right
+
+## 运行 / Run
+
+下载后双击 `index.html`。需要支持 WebGL2 的浏览器，比如新版 Chrome、Edge 或 Safari。
+
+Download and open `index.html` in a browser with WebGL2.
+
+Made with Claude.
