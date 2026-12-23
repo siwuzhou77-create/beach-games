@@ -10,6 +10,10 @@ Two 3D browser games in plain JavaScript with custom WebGL2 shaders. No engine, 
 
 A tropical beach backed by jungle. Dig, pile, stamp towers and walls, plant palms, then watch the tide wear it all down.
 
+**守旗子 / Keep the flag standing:** 三次涨潮，一次比一次高。挖沟引水，用挖出来的沙砌墙，别让旗子倒下。想慢慢玩，在菜单里选“自由堆沙”。
+
+Three tides, each higher than the last. Dig to steer the water, build walls with the sand you dug, and keep the flag up. Pick free play from the menu to build at your own pace.
+
 - 左键：使用工具 / Left drag: use the tool
 - 右键拖动、滚轮：转视角、缩放 / Right drag, wheel: turn, zoom
 - WASD：移动，Q / E：旋转 / Move, rotate
