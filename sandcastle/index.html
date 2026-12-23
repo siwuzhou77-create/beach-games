@@ -38,6 +38,7 @@ button:focus-visible{outline:2px dashed #fff3da;outline-offset:2px}
 .pop button{min-height:44px;text-align:left;padding:0 14px;font-size:18px;border-radius:22px 9px 19px 8px/12px 20px 9px 18px}
 .pop button:hover{background:#fff3da2e}
 .pop button[aria-pressed=true]{background:#f4ead2d9}
+#vl{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:44px;font-size:18px}#vol{flex:1;accent-color:#8d2413;height:28px;margin:0}
 .pop #big{background:#8d2413;color:#fff3da;text-align:center;margin-top:8px}
 #pm{left:16px}#pw{right:16px}
 #tide{padding:4px 14px 8px}#tide div{height:7px;margin-top:6px;background:#2e1a0d4d;border-radius:8px 3px 7px 4px;overflow:hidden}#tide i{display:block;height:100%;background:#1f6a78}
@@ -64,7 +65,7 @@ body.bare #eye{opacity:.4}
 <div id="dock"><div id="cats" role="group" aria-label="工具分类"></div><div id="shelf"><div id="items" role="group" aria-label="工具"></div><div id="sizes" role="group" aria-label="大小"></div><div id="bucket" role="img" aria-label="沙桶"><img alt=""><span>沙桶</span></div></div></div>
 <div id="sign" hidden><p id="st" role="status"></p><div id="rope" aria-hidden="true"><i id="wv"></i><b></b></div><div id="acts"><button id="go"></button><button id="alt" hidden></button></div></div>
 <div id="cl"><button id="bm" class="peb c" aria-label="菜单" title="菜单" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7c5-1 10 1 16 0M4 12.500c6-1 11 .5 16-.5M4 18c5 0 10-1 16-.5"/></svg></button></div>
-<div id="pm" class="pop" hidden><button id="snd" aria-pressed="false">声音：关</button><button id="clear">抹平沙滩</button><button id="demo">重新摆一座城堡</button><button id="mode">守旗子</button><button id="full">全屏</button><button id="help">怎么玩</button></div>
+<div id="pm" class="pop" hidden><button id="snd" aria-pressed="false">声音：关</button><label id="vl">音量<input id="vol" type="range" min="0" max="100" step="5"></label><button id="clear">抹平沙滩</button><button id="demo">重新摆一座城堡</button><button id="mode">守旗子</button><button id="full">全屏</button><button id="help">怎么玩</button></div>
 <div id="cr"><button id="undo" class="peb a" aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10a5.500 5.500 0 010 11h-3"/></svg></button><button id="bw" class="peb d" aria-label="海浪" title="海浪" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 18c4 0 5-12 12-12 4 0 6 3 6 5-2-1.500-6-1-6 2 0 4 4 5 8 5"/></svg></button><button id="eye" class="peb b" aria-label="隐藏界面" title="隐藏界面（H）" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 <div id="pw" class="pop" hidden><div id="tide"><span id="tt">潮水</span><div><i id="ti"></i></div></div><button data-s="0" aria-pressed="false">平静</button><button data-s="1" aria-pressed="true">海浪</button><button data-s="2" aria-pressed="false">风暴</button><button id="big">来个大浪！</button></div>
 <input id="size" type="hidden" value="1">
@@ -456,7 +457,19 @@ cv.onpointerleave=()=>{if(!ptr.size)cur=null};cv.oncontextmenu=e=>e.preventDefau
 cv.addEventListener('wheel',e=>{e.preventDefault();cam.gd=cl(cam.gd*Math.exp(e.deltaY*.001),5,30)},{passive:false});
 const keys=new Set();addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo();return}if(e.target.tagName==='INPUT')return;if(e.key==='h'||e.key==='H'){bare();return}if(e.key==='Escape')shut();const n='1234567890'.indexOf(e.key);if(n>=0&&TL[n]&&!e.ctrlKey&&has(TL[n][0]))setTool(TL[n][0]);keys.add(e.key.toLowerCase())});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
 /* surf sound made from filtered noise */
-let ac,gn,lp;$('snd').onclick=()=>{if(!ac){ac=new AudioContext();const b=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.96+(Math.random()*2-1)*.12;d[i]=l*2}const s=ac.createBufferSource();s.buffer=b;s.loop=true;lp=ac.createBiquadFilter();lp.type='lowpass';gn=ac.createGain();gn.gain.value=0;s.connect(lp).connect(gn).connect(ac.destination);s.start();$('snd').dataset.on=1}else{const on=$('snd').dataset.on==='1';$('snd').dataset.on=on?0:1;on?ac.suspend():ac.resume()}const on=$('snd').dataset.on==='1';$('snd').textContent='声音：'+(on?'开':'关');$('snd').setAttribute('aria-pressed',on)};
+/* Three soft layers from one pink-noise loop: a far rumble, the wash of the wave, a little fizz of foam.
+   Waves mostly change the colour and only gently the loudness; a limiter catches anything left over. */
+function surf(c){const sr=c.sampleRate,n=sr*9|0,x=sr*1.5|0,b=c.createBuffer(2,n,sr);
+ for(let h=0;h<2;h++){const o=b.getChannelData(h),d=new Float32Array(n+x);let a0=0,a1=0,a2=0;for(let i=0;i<n+x;i++){const w=Math.random()*2-1;a0=.99765*a0+w*.099;a1=.963*a1+w*.2965;a2=.57*a2+w*1.0527;d[i]=(a0+a1+a2+w*.1848)*.11}
+  for(let i=0;i<n;i++)o[i]=d[i];for(let i=0;i<x;i++){const t=i/x*Math.PI/2;o[i]=d[i]*Math.sin(t)+d[n+i]*Math.cos(t)}}
+ const s=c.createBufferSource();s.buffer=b;s.loop=true;const F=(t,f,q)=>{const k=c.createBiquadFilter();k.type=t;k.frequency.value=f;k.Q.value=q;return k},g=v=>{const k=c.createGain();k.gain.value=v;return k};
+ const f1=F('lowpass',240,.3),g1=g(.30),f2=F('lowpass',520,.2),g2=g(.10),f3=F('bandpass',2300,.5),g3=g(.004),out=g(0),lim=c.createDynamicsCompressor();lim.threshold.value=-22;lim.knee.value=14;lim.ratio.value=8;lim.attack.value=.02;lim.release.value=.4;
+ for(const[f,k]of[[f1,g1],[f2,g2],[f3,g3]])s.connect(f).connect(k).connect(out);out.connect(lim).connect(c.destination);s.start();
+ return{out,set(e,t){const q=1-Math.exp(-Math.max(0,e)*2.6),T=(p,v,k)=>p.setTargetAtTime(v,t,k);T(g1.gain,.30+.22*q,.9);T(g2.gain,.10+.24*q,.7);T(f2.frequency,520+680*q,.8);T(g3.gain,.004+.035*q*q,.9)}}}
+let ac,sf,vol=.4;try{const v=localStorage.getItem('surfvol');if(v!==null)vol=cl(+v||0,0,1)}catch(e){}
+const loud=()=>{if(sf)sf.out.gain.setTargetAtTime($('snd').dataset.on==='1'&&!document.hidden?vol*vol*1.6:0,ac.currentTime,.25)};
+$('snd').onclick=()=>{if(!ac){ac=new AudioContext();sf=surf(ac)}const on=$('snd').dataset.on!=='1';$('snd').dataset.on=on?1:0;if(on)ac.resume();loud();$('snd').textContent='声音：'+(on?'开':'关');$('snd').setAttribute('aria-pressed',on)};
+$('vol').value=vol*100;$('vol').oninput=()=>{vol=$('vol').value/100;try{localStorage.setItem('surfvol',vol)}catch(e){}if($('snd').dataset.on!=='1'&&vol>0)$('snd').click();else loud()};document.addEventListener('visibilitychange',loud);
 /* ---------- keep the flag standing: three rising tides ---------- */
 const ROUND=[{p:34,rise:.395,h:[.63,.765],line:.3,tools:['dig','pile'],say:'潮水会冲到白线。挖沟、堆沙，别让水碰到旗子。'},
  {p:40,rise:.41,h:[.54,.61,.70],line:.6,tools:['dig','pile','tower','wall'],say:'这次浪更高。挖出来的沙进桶，再用它砌城墙。'},
@@ -501,8 +514,8 @@ function frame(now){if(!run)return;requestAnimationFrame(frame);const el=Math.mi
  cam.gx=cl(cam.gx+(-Math.sin(cam.y)*f+Math.cos(cam.y)*r)*mv,-11,11);cam.gz=cl(cam.gz+(-Math.cos(cam.y)*f-Math.sin(cam.y)*r)*mv,-11,11);if(keys.has('q'))cam.gy-=el*1.5;if(keys.has('e'))cam.gy+=el*1.5;
  while(acc>=1/60){tick(1/60);acc-=1/60}
  camera(el);draw();
- if(gn){const e=Math.max(0,level(time-1.5)-tide());gn.gain.setTargetAtTime(.12+e*1.3,ac.currentTime,.3);lp.frequency.setTargetAtTime(500+e*5000,ac.currentTime,.3)}
+ if(sf)sf.set(level(time-(G.on?4.5:1.5))-tide(),ac.currentTime);
  slow=slow*.95+el*.05;if(slow>.027&&res>.55&&now>2500){res*=.9;slow=.017}}
-window.__t={G,ROUND,brush,wall,tower,mold,prep,attack,retry,goFree,startGuard,work,sampleH,setTool,reach(){let m=-99;for(let i=(N*.4)|0;i<N*.6;i++)for(let j=N-1;j>0;j--)if(W[j*N+i]>.015){const x=X(i),z=X(j);m=Math.max(m,z-.9*Math.cos(x*.21)+.45*Math.sin(x*.13+1));break}return m},setRef(on){ref=on?H.slice():null},doWork(t,p,el){const o=act;act={t,p};work(el);act=o},stop(){run=false},step(n){for(let i=0;i<n;i++)tick(1/60)},draw(){camera(9);draw()},cam,set sea(v){sea=v},big(){bigT=time},pos:()=>decor.filter(d=>d.k==='ball').map(d=>[d.x,d.z]),mass(){let a=0;for(let k=0;k<NN;k++)a+=H[k]+S[k];return a},peak(){let b=0,q=0;for(let k=0;k<NN;k++)if(W[k]>b){b=W[k];q=k}return[b,X(q%N),X((q/N)|0),H[q],B[q]]},stats(){let a=0,b=0;for(let k=0;k<NN;k++){if(!(H[k]===H[k]&&W[k]===W[k]))a++;b=Math.max(b,W[k])}return{nan:a,maxW:b,decor:decor.length,t:time}}};
+window.__t={surf,G,ROUND,brush,wall,tower,mold,prep,attack,retry,goFree,startGuard,work,sampleH,setTool,reach(){let m=-99;for(let i=(N*.4)|0;i<N*.6;i++)for(let j=N-1;j>0;j--)if(W[j*N+i]>.015){const x=X(i),z=X(j);m=Math.max(m,z-.9*Math.cos(x*.21)+.45*Math.sin(x*.13+1));break}return m},setRef(on){ref=on?H.slice():null},doWork(t,p,el){const o=act;act={t,p};work(el);act=o},stop(){run=false},step(n){for(let i=0;i<n;i++)tick(1/60)},draw(){camera(9);draw()},cam,set sea(v){sea=v},big(){bigT=time},pos:()=>decor.filter(d=>d.k==='ball').map(d=>[d.x,d.z]),mass(){let a=0;for(let k=0;k<NN;k++)a+=H[k]+S[k];return a},peak(){let b=0,q=0;for(let k=0;k<NN;k++)if(W[k]>b){b=W[k];q=k}return[b,X(q%N),X((q/N)|0),H[q],B[q]]},stats(){let a=0,b=0;for(let k=0;k<NN;k++){if(!(H[k]===H[k]&&W[k]===W[k]))a++;b=Math.max(b,W[k])}return{nan:a,maxW:b,decor:decor.length,t:time}}};
 paint();startGuard();camera(0);requestAnimationFrame(frame);
 }}</script></body></html>
