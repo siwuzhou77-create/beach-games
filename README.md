@@ -6,9 +6,9 @@ Two 3D browser games in plain JavaScript with custom WebGL2 shaders. No engine, 
 
 ## 潮汐沙堡 / Sandcastle (`sandcastle/`)
 
-一块摆在旧木桌上的海滩模型。挖沙、堆沙、放塔、砌城墙、种棕榈。沙子会塌，海水会流进护城河，海浪会冲垮城墙。
+一片背靠丛林的热带海滩。挖沙、堆沙、放塔、砌城墙、种棕榈。沙子会塌，海水会流进护城河，海浪会冲垮城墙。
 
-A beach built like a scale model on an old wooden table. Dig, pile, stamp towers and walls, plant palms, then watch the tide wear it all down.
+A tropical beach backed by jungle. Dig, pile, stamp towers and walls, plant palms, then watch the tide wear it all down.
 
 - 左键：使用工具 / Left drag: use the tool
 - 右键拖动、滚轮：转视角、缩放 / Right drag, wheel: turn, zoom
