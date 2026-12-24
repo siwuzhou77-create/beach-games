@@ -1,8 +1,18 @@
 # 海边小游戏 / Beach Games
 
-两个可以在浏览器里直接玩的 3D 小游戏。纯 JavaScript 加自写的 WebGL2 着色器，没有游戏引擎、3D 库或外部模型。
+三个可以在浏览器里直接玩的 3D 小游戏。纯 JavaScript 加自写的 WebGL2 着色器，没有游戏引擎、3D 库或外部模型。
 
-Two 3D browser games in plain JavaScript with custom WebGL2 shaders. No engine, 3D library or external models.
+Three 3D browser games in plain JavaScript with custom WebGL2 shaders. No engine, 3D library or external models.
+
+## 一方沙滩 / A Tray of Beach (`tray/`)
+
+一块切齐的沙滩，像沙盘一样端在手里。用红桶扣塔、挖沟、砌墙，然后点“来浪”，看城堡还剩几成。剩下六成以上，下一浪会更高。
+
+A square slab of beach on an empty table. Stamp towers, dig and build, then call the wave and see how much still stands. Keep 60% and the next wave is higher.
+
+- 左键：用手里的工具；再点一次同一个工具换大小 / Left: use the tool. Click the same tool again to change its size
+- 右键拖动、滚轮：转视角、缩放 / Right drag, wheel: turn, zoom
+- 1–6：换工具，空格：来浪，Ctrl+Z：撤销 / Tools, wave, undo
 
 ## 潮汐沙堡 / Sandcastle (`sandcastle/`)
 
